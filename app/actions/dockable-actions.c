@@ -120,7 +120,8 @@ static const GimpToggleActionEntry dockable_toggle_actions[] =
     GIMP_HELP_DOCK_TAB_LOCK },
 
   { "dockable-show-button-bar", NULL,
-    NC_("dockable-action", "Show _Button Bar"), NULL, { NULL }, NULL,
+    NC_("dockable-action", "Show _Button Bar"), NULL, { NULL },
+    NC_("dockable-action", "Show button bar on the bottom of the dialog"),
     dockable_show_button_bar_cmd_callback,
     TRUE,
     GIMP_HELP_DOCK_SHOW_BUTTON_BAR }
@@ -129,12 +130,14 @@ static const GimpToggleActionEntry dockable_toggle_actions[] =
 static const GimpRadioActionEntry dockable_view_type_actions[] =
 {
   { "dockable-view-type-list", NULL,
-    NC_("dockable-action", "View as _List"), NULL, { NULL }, NULL,
+    NC_("dockable-action", "View as _List"), NULL, { NULL },
+    NC_("dockable-action", "View as vertical list  with the name of each beside it"),
     GIMP_VIEW_TYPE_LIST,
     GIMP_HELP_DOCK_VIEW_AS_LIST },
 
   { "dockable-view-type-grid", NULL,
-    NC_("dockable-action", "View as _Grid"), NULL, { NULL }, NULL,
+    NC_("dockable-action", "View as _Grid"), NULL, { NULL },
+    NC_("dockable-action", "View as grid with items  but no names"),
     GIMP_VIEW_TYPE_GRID,
     GIMP_HELP_DOCK_VIEW_AS_GRID }
 };
