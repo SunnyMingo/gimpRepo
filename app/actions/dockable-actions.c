@@ -131,13 +131,13 @@ static const GimpRadioActionEntry dockable_view_type_actions[] =
 {
   { "dockable-view-type-list", NULL,
     NC_("dockable-action", "View as _List"), NULL, { NULL },
-    NC_("dockable-action", "View as vertical list  with the name of each beside it"),
+    NC_("dockable-action", "View as vertical list with the name of each beside it"),
     GIMP_VIEW_TYPE_LIST,
     GIMP_HELP_DOCK_VIEW_AS_LIST },
 
   { "dockable-view-type-grid", NULL,
     NC_("dockable-action", "View as _Grid"), NULL, { NULL },
-    NC_("dockable-action", "View as grid with items  but no names"),
+    NC_("dockable-action", "View as grid with items but no names"),
     GIMP_VIEW_TYPE_GRID,
     GIMP_HELP_DOCK_VIEW_AS_GRID }
 };
