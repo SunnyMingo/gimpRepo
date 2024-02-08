@@ -46,12 +46,14 @@
 static const GimpActionEntry dockable_actions[] =
 {
   { "dockable-close-tab", "window-close",
-    NC_("dockable-action", "_Close Tab"), NULL, { NULL }, NULL,
+    NC_("dockable-action", "_Close Tab"), NULL, { NULL },
+    NC_("dockable-action", "Close the dialog"),
     dockable_close_tab_cmd_callback,
     GIMP_HELP_DOCK_TAB_CLOSE },
 
   { "dockable-detach-tab", GIMP_ICON_DETACH,
-    NC_("dockable-action", "_Detach Tab"), NULL, { NULL }, NULL,
+    NC_("dockable-action", "_Detach Tab"), NULL, { NULL },
+    NC_("dockable-action", "Detach the dialog from the dock"),
     dockable_detach_tab_cmd_callback,
     GIMP_HELP_DOCK_TAB_DETACH }
 };
