@@ -47,7 +47,7 @@ static const GimpActionEntry dockable_actions[] =
 {
   { "dockable-close-tab", "window-close",
     NC_("dockable-action", "_Close Tab"), NULL, { NULL },
-    NC_("dockable-action", "Close the dialog in the active tag"),
+    NC_("dockable-action", "Close the dialog in the active tab"),
     dockable_close_tab_cmd_callback,
     GIMP_HELP_DOCK_TAB_CLOSE },
 
@@ -131,7 +131,7 @@ static const GimpRadioActionEntry dockable_view_type_actions[] =
 {
   { "dockable-view-type-list", NULL,
     NC_("dockable-action", "View as _List"), NULL, { NULL },
-    NC_("dockable-action", "View the items as vertical list with the name of each beside it"),
+    NC_("dockable-action", "View as vertical list with the name of each item beside it"),
     GIMP_VIEW_TYPE_LIST,
     GIMP_HELP_DOCK_VIEW_AS_LIST },
 
