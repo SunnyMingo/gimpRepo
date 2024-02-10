@@ -58,51 +58,65 @@ static const GimpActionEntry dockable_actions[] =
     GIMP_HELP_DOCK_TAB_DETACH }
 };
 
-#define VIEW_SIZE(action,label,size) \
+#define VIEW_SIZE(action,label,size,tooltip) \
   { "dockable-preview-size-" action, NULL, \
-    (label), NULL, { NULL }, NULL, \
+    (label), NULL, { NULL }, (tooltip), \
     (size), \
     GIMP_HELP_DOCK_PREVIEW_SIZE }
-#define TAB_STYLE(action,label,style) \
+#define TAB_STYLE(action,label,style,tooltip) \
   { "dockable-tab-style-" action, NULL, \
-    (label), NULL, { NULL }, NULL, \
+    (label), NULL, { NULL }, (tooltip), \
     (style), \
     GIMP_HELP_DOCK_TAB_STYLE }
 
 static const GimpRadioActionEntry dockable_view_size_actions[] =
 {
   VIEW_SIZE ("tiny",
-             NC_("preview-size", "_Tiny"),        GIMP_VIEW_SIZE_TINY),
+             NC_("preview-size", "_Tiny"),        GIMP_VIEW_SIZE_TINY,
+             NC_("preview-size", "Sizes for the items in the dialog")),
   VIEW_SIZE ("extra-small",
-             NC_("preview-size", "E_xtra Small"), GIMP_VIEW_SIZE_EXTRA_SMALL),
+             NC_("preview-size", "E_xtra Small"), GIMP_VIEW_SIZE_EXTRA_SMALL,
+             NC_("preview-size", "Sizes for the items in the dialog")),
   VIEW_SIZE ("small",
-             NC_("preview-size", "_Small"),       GIMP_VIEW_SIZE_SMALL),
+             NC_("preview-size", "_Small"),       GIMP_VIEW_SIZE_SMALL,
+             NC_("preview-size", "Sizes for the items in the dialog")),
   VIEW_SIZE ("medium",
-             NC_("preview-size", "_Medium"),      GIMP_VIEW_SIZE_MEDIUM),
+             NC_("preview-size", "_Medium"),      GIMP_VIEW_SIZE_MEDIUM,
+             NC_("preview-size", "Sizes for the items in the dialog")),
   VIEW_SIZE ("large",
-             NC_("preview-size", "_Large"),       GIMP_VIEW_SIZE_LARGE),
+             NC_("preview-size", "_Large"),       GIMP_VIEW_SIZE_LARGE,
+             NC_("preview-size", "Sizes for the items in the dialog")),
   VIEW_SIZE ("extra-large",
-             NC_("preview-size", "Ex_tra Large"), GIMP_VIEW_SIZE_EXTRA_LARGE),
+             NC_("preview-size", "Ex_tra Large"), GIMP_VIEW_SIZE_EXTRA_LARGE,
+             NC_("preview-size", "Sizes for the items in the dialog")),
   VIEW_SIZE ("huge",
-             NC_("preview-size", "_Huge"),        GIMP_VIEW_SIZE_HUGE),
+             NC_("preview-size", "_Huge"),        GIMP_VIEW_SIZE_HUGE,
+             NC_("preview-size", "Sizes for the items in the dialog")),
   VIEW_SIZE ("enormous",
-             NC_("preview-size", "_Enormous"),    GIMP_VIEW_SIZE_ENORMOUS),
+             NC_("preview-size", "_Enormous"),    GIMP_VIEW_SIZE_ENORMOUS,
+             NC_("preview-size", "Sizes for the items in the dialog")),
   VIEW_SIZE ("gigantic",
-             NC_("preview-size", "_Gigantic"),    GIMP_VIEW_SIZE_GIGANTIC)
+             NC_("preview-size", "_Gigantic"),    GIMP_VIEW_SIZE_GIGANTIC,
+             NC_("preview-size", "Sizes for the items in the dialog"))
 };
 
 static const GimpRadioActionEntry dockable_tab_style_actions[] =
 {
   TAB_STYLE ("icon",
-             NC_("tab-style", "_Icon"),           GIMP_TAB_STYLE_ICON),
+             NC_("tab-style", "_Icon"),           GIMP_TAB_STYLE_ICON,
+             NC_("tab-style", "Use an icon to represent the dialog type")),
   TAB_STYLE ("preview",
-             NC_("tab-style", "Current _Status"), GIMP_TAB_STYLE_PREVIEW),
+             NC_("tab-style", "Current _Status"), GIMP_TAB_STYLE_PREVIEW,
+             NC_("tab-style", "Shows a representation of the currently selected item in the tab top")),
   TAB_STYLE ("name",
-             NC_("tab-style", "_Text"),           GIMP_TAB_STYLE_NAME),
+             NC_("tab-style", "_Text"),           GIMP_TAB_STYLE_NAME,
+             NC_("tab-style", "Use text to display the dialog type")),
   TAB_STYLE ("icon-name",
-             NC_("tab-style", "I_con & Text"),    GIMP_TAB_STYLE_ICON_NAME),
+             NC_("tab-style", "I_con & Text"),    GIMP_TAB_STYLE_ICON_NAME,
+             NC_("tab-style", "Using both an icon and text to display the dialog type")),
   TAB_STYLE ("preview-name",
-             NC_("tab-style", "St_atus & Text"),  GIMP_TAB_STYLE_PREVIEW_NAME)
+             NC_("tab-style", "St_atus & Text"),  GIMP_TAB_STYLE_PREVIEW_NAME,
+             NC_("tab-style", "Show the currently selected item and text with the dialog type"))
 };
 
 #undef VIEW_SIZE
