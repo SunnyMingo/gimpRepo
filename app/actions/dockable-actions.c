@@ -107,7 +107,8 @@ static const GimpRadioActionEntry dockable_tab_style_actions[] =
              NC_("tab-style", "Use an icon to represent the dialog type")),
   TAB_STYLE ("preview",
              NC_("tab-style", "Current _Status"), GIMP_TAB_STYLE_PREVIEW,
-             NC_("tab-style", "Shows a representation of the currently selected item in the tab top")),
+             NC_("tab-style",
+                 "Shows a representation of the currently selected item in the tab top")),
   TAB_STYLE ("name",
              NC_("tab-style", "_Text"),           GIMP_TAB_STYLE_NAME,
              NC_("tab-style", "Use text to display the dialog type")),
@@ -116,7 +117,8 @@ static const GimpRadioActionEntry dockable_tab_style_actions[] =
              NC_("tab-style", "Using both an icon and text to display the dialog type")),
   TAB_STYLE ("preview-name",
              NC_("tab-style", "St_atus & Text"),  GIMP_TAB_STYLE_PREVIEW_NAME,
-             NC_("tab-style", "Show the currently selected item and text with the dialog type"))
+             NC_("tab-style",
+                 "Show the currently selected item and text with the dialog type"))
 };
 
 #undef VIEW_SIZE
@@ -145,13 +147,15 @@ static const GimpRadioActionEntry dockable_view_type_actions[] =
 {
   { "dockable-view-type-list", NULL,
     NC_("dockable-action", "View as _List"), NULL, { NULL },
-    NC_("dockable-action", "View as vertical list with the name of each item beside it"),
+    NC_("dockable-action",
+        "View as vertical list with the name of each item beside it"),
     GIMP_VIEW_TYPE_LIST,
     GIMP_HELP_DOCK_VIEW_AS_LIST },
 
   { "dockable-view-type-grid", NULL,
     NC_("dockable-action", "View as _Grid"), NULL, { NULL },
-    NC_("dockable-action", "View as grid with representations of the items but no names"),
+    NC_("dockable-action",
+        "View as grid with representations of the items but no names"),
     GIMP_VIEW_TYPE_GRID,
     GIMP_HELP_DOCK_VIEW_AS_GRID }
 };
