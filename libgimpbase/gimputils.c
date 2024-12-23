@@ -1829,10 +1829,11 @@ gimp_utils_generic_available (const gchar *program,
   /* Fork failed, or Win32. */
   return FALSE;
 }
-
+#ifndef G_OS_WIN32
 static gboolean
 gimp_utils_gdb_available (gint major,
                           gint minor)
 {
   return gimp_utils_generic_available ("gdb", major, minor);
 }
+#endif
