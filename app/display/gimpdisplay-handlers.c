@@ -44,7 +44,6 @@ static void   gimp_display_bounds_changed_handler (GimpImage      *image,
                                                    GimpDisplay    *display);
 
 
-
 /*  public functions  */
 
 void
