@@ -30,18 +30,18 @@
 
 /*  local function prototypes  */
 
-static void   gimp_display_update_handler         (GimpProjection *projection,
-                                                   gboolean        now,
-                                                   gint            x,
-                                                   gint            y,
-                                                   gint            w,
-                                                   gint            h,
-                                                   GimpDisplay    *display);
+static void gimp_display_update_handler         (GimpProjection *projection,
+                                                 gboolean        now,
+                                                 gint            x,
+                                                 gint            y,
+                                                 gint            w,
+                                                 gint            h,
+                                                 GimpDisplay    *display);
 
-static void   gimp_display_bounds_changed_handler (GimpImage      *image,
-                                                   gint            old_x,
-                                                   gint            old_y,
-                                                   GimpDisplay    *display);
+static void gimp_display_bounds_changed_handler (GimpImage      *image,
+                                                 gint            old_x,
+                                                 gint            old_y,
+                                                 GimpDisplay    *display);
 
 
 /*  public functions  */
