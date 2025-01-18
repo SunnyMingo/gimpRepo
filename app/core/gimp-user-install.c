@@ -147,7 +147,7 @@ static gboolean  user_install_dir_copy                  (GimpUserInstall    *ins
                                                          const gchar        *update_pattern,
                                                          GRegexEvalCallback  update_callback,
                                                          GimpCopyPostProcess post_process_callback);
-static gchar   * user_update_post_process_menurc_over20 (gpointer            user_data)
+static gchar   * user_update_post_process_menurc_over20 (gpointer            user_data);
 static gboolean  user_install_create_files              (GimpUserInstall    *install);
 static gboolean  user_install_migrate_files             (GimpUserInstall    *install);
 
