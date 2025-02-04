@@ -54,7 +54,7 @@ struct _GimpUndo
   GimpViewable      parent_instance;
 
   GimpImage        *image;          /* the image this undo is part of     */
-  guint             time;           /* time of undo step construction     */
+  gint64            time;           /* time of undo step construction     */
 
   GimpUndoType      undo_type;      /* undo type                          */
   GimpDirtyMask     dirty_mask;     /* affected parts of the image        */
