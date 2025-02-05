@@ -173,7 +173,7 @@ gimp_undo_class_init (GimpUndoClass *klass)
 static void
 gimp_undo_init (GimpUndo *undo)
 {
-  undo->time = time (NULL);
+  undo->time = (gint64) time (NULL);
 }
 
 static void
@@ -578,7 +578,7 @@ gimp_undo_reset_age (GimpUndo *undo)
 {
   g_return_if_fail (GIMP_IS_UNDO (undo));
 
-  undo->time = time (NULL);
+  undo->time = (gint64) time (NULL);
 
   g_object_notify (G_OBJECT (undo), "time");
 }
