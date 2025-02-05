@@ -556,10 +556,10 @@ gimp_undo_is_weak (GimpUndo *undo)
  *
  * Returns: the time in seconds since this undo item was created
  */
-gint
+gint64
 gimp_undo_get_age (GimpUndo *undo)
 {
-  guint now = time (NULL);
+  gint64 now = (gint64) time (NULL);
 
   g_return_val_if_fail (GIMP_IS_UNDO (undo), 0);
   g_return_val_if_fail (now >= undo->time, 0);
