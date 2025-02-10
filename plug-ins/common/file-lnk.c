@@ -254,7 +254,7 @@ load_image (GFile        *file,
 
   if (link_size <= 0) {
       g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (errno),
-                   _("Invalid link size."));
+                   _("Invalid file."));
       fclose (fp);
       return NULL;
   }
