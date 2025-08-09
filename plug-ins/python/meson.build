@@ -1,4 +1,4 @@
-plugins = [
+python_plugins = [
   { 'name': 'colorxhtml' },
   { 'name': 'file-openraster' },
   { 'name': 'foggify' },
@@ -12,7 +12,7 @@ plugins = [
 ]
 
 if not stable or not release
-  plugins += [
+  python_plugins += [
     { 'name': 'test-dialog' },
   ]
 endif
@@ -20,7 +20,7 @@ endif
 subdir('python-console')
 subdir('tests')
 
-foreach plugin : plugins
+foreach plugin : python_plugins
   name = plugin.get('name')
   srcs = plugin.get('srcs', [name + '.py'])
 
@@ -40,7 +40,7 @@ endforeach
 # Fallback fix to the problem of non-configured interpreters (needed by MSIX)
 if platform_windows and not meson.is_cross_build() and python.found()
   python_config = configuration_data()
-  if gimp_unstable or not release
+  if not stable or not release
     #python.exe is prefered in unstable versions because of error output
     python_config.set('PYTHON_EXE', 'python.exe')
   else

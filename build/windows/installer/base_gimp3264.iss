@@ -82,27 +82,27 @@
 
 ;2 GLOBAL VARIABLES SET BY PARAMS
 ;Meson don't support C++ style comments. See: https://github.com/mesonbuild/meson/issues/14260
-#include BUILD_DIR + "\build\windows\installer\config_clean.h"
+#include BUILD_DIR + "\config_clean.h"
 
 ;Main GIMP versions:
 ;Get GIMP_MUTEX_VERSION (used for internal versioning control)
-#if Defined(GIMP_UNSTABLE) && GIMP_UNSTABLE != ""
+#if Defined(GIMP_UNSTABLE)
 	#define GIMP_MUTEX_VERSION GIMP_APP_VERSION
 #else
 	#define GIMP_MUTEX_VERSION=Copy(GIMP_APP_VERSION,1,Pos(".",GIMP_APP_VERSION)-1)
 #endif
 ;Get FULL_GIMP_VERSION (used by ITs)
 #define ORIGINAL_GIMP_VERSION GIMP_VERSION
-#if Defined(GIMP_RC_VERSION) && GIMP_RC_VERSION != ""
+#if Defined(GIMP_RC_VERSION)
 	#define GIMP_VERSION=Copy(GIMP_VERSION,1,Pos("-",GIMP_VERSION)-1)
 #endif
-#if !Defined(REVISION) || REVISION=="0" || REVISION==""
+#if !Defined(REVISION) || REVISION=="0"
 	#define FULL_GIMP_VERSION GIMP_VERSION + "." + "0"
 #else
 	#define FULL_GIMP_VERSION GIMP_VERSION + "." + REVISION
 #endif
 ;Get CUSTOM_GIMP_VERSION (that the users see)
-#if !Defined(REVISION) || REVISION=="0" || REVISION==""
+#if !Defined(REVISION) || REVISION=="0"
 	#define CUSTOM_GIMP_VERSION ORIGINAL_GIMP_VERSION
 #else
 	#define CUSTOM_GIMP_VERSION ORIGINAL_GIMP_VERSION + "-" + REVISION
@@ -132,7 +132,7 @@ NotRecognizedMessagesWarning=no
 ;GIMP process identifier for Inno
 AppMutex=GIMP-{#GIMP_MUTEX_VERSION}
 ;Inno installer identifier
-SetupMutex=GIMP-{#GIMP_MUTEX_VERSION}
+SetupMutex=GIMP-{#GIMP_MUTEX_VERSION}-setup
 ;Inno installer (default) install location
 DefaultDirName={autopf}\GIMP {#GIMP_MUTEX_VERSION}
 ;Inno uninstaller identifier
@@ -157,7 +157,7 @@ AppPublisher=The GIMP Team
 AppPublisherURL=https://www.gimp.org/
 ;ControlPanel 'HelpLink'
 AppSupportURL=https://www.gimp.org/docs/
-#if Defined(GIMP_UNSTABLE) && GIMP_UNSTABLE != ""
+#if Defined(GIMP_UNSTABLE)
 	;ControlPanel 'URLUpdateInfo'
 	AppUpdatesURL=https://www.gimp.org/downloads/devel/
 #else
@@ -325,10 +325,9 @@ Source: "{#GIMP_DIR32}\lib\gimp\{#GIMP_PKGCONFIG_VERSION}\extensions\*"; DestDir
 Source: "{#GIMP_DIR32}\lib\gimp\{#GIMP_PKGCONFIG_VERSION}\plug-ins\*"; DestDir: "{app}\lib\gimp\{#GIMP_PKGCONFIG_VERSION}\plug-ins"; Excludes: "*.dll,*.exe,{#OPTIONAL_EXT}"; Components: {#GIMP_ARCHS}; Flags: {#COMMON_FLAGS}
 Source: "{#GIMP_DIR32}\share\gimp\*"; DestDir: "{app}\share\gimp"; Components: {#GIMP_ARCHS}; Flags: {#COMMON_FLAGS} createallsubdirs
 Source: "{#GIMP_DIR32}\share\icons\hicolor\*"; DestDir: "{app}\share\icons\hicolor"; Components: {#GIMP_ARCHS}; Flags: {#COMMON_FLAGS}
-Source: "{#GIMP_DIR32}\share\metainfo\*"; DestDir: "{app}\share\metainfo"; Components: {#GIMP_ARCHS}; Flags: {#COMMON_FLAGS}
 #define DEPS_ARCHS="deps32 or deps64 or depsARM64"
 Source: "{#DEPS_DIR32}\etc\*"; DestDir: "{app}\etc"; Excludes: "gimp"; Components: {#DEPS_ARCHS}; Flags: {#COMMON_FLAGS}
-Source: "{#DEPS_DIR32}\share\*"; DestDir: "{app}\share"; Excludes: "gimp,icons\hicolor,metainfo,locale\*,mypaint-data"; Components: {#DEPS_ARCHS}; Flags: {#COMMON_FLAGS} createallsubdirs
+Source: "{#DEPS_DIR32}\share\*"; DestDir: "{app}\share"; Excludes: "gimp,icons\hicolor,locale\*,mypaint-data"; Components: {#DEPS_ARCHS}; Flags: {#COMMON_FLAGS} createallsubdirs
 
 ;Optional arch-neutral files (full install)
 #ifdef LUA
@@ -416,8 +415,10 @@ Type: files; Name: "{autodesktop}\{reg:HKA\SOFTWARE\Microsoft\Windows\CurrentVer
 ;remove old babl and gegl plugins
 Type: filesandordirs; Name: "{app}\lib\babl-0.1"
 Type: filesandordirs; Name: "{app}\lib\gegl-0.4"
+;Uneeded Linux appdata shipped in 2.99.18
+Type: filesandordirs; Name: "{app}\share\metainfo"
 ;This was bunbled in 3.0 RC1 but not needed since the "Debug" menu is hidden in stable releases
-#if (!Defined(GIMP_UNSTABLE) || GIMP_UNSTABLE=="") && (Defined(GIMP_RELEASE) && GIMP_RELEASE != "")
+#if !Defined(GIMP_UNSTABLE) && Defined(GIMP_RELEASE)
 	Type: files; Name: "{app}\bin\dot.exe"
 #endif
 ;No need to all these python binaries shipped in 3.0 RC1
@@ -463,7 +464,7 @@ Root: HKA; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueNa
 		#if Copy(FileLine,1,1)=="#" || FileLine==""
 			//skip comments and empty lines
 		#else
-			#pragma message "Processing data_associations.list: " + FileLine
+			#pragma message "Processing file_associations.list: " + FileLine
 Root: HKA; Subkey: "Software\Classes\.{#FileLine}\OpenWithProgids"; ValueType: string; ValueName: "GIMP{#GIMP_MUTEX_VERSION}.{#FileLine}"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKA; Subkey: "Software\Classes\GIMP{#GIMP_MUTEX_VERSION}.{#FileLine}"; ValueType: string; ValueName: ""; ValueData: "GIMP {#CUSTOM_GIMP_VERSION} {#UpperCase(FileLine)}"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\GIMP{#GIMP_MUTEX_VERSION}.{#FileLine}\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\bin\gimp-{#GIMP_MUTEX_VERSION}.exe,2"
@@ -474,7 +475,7 @@ Root: HKA; Subkey: "Software\GIMP {#GIMP_MUTEX_VERSION}\Capabilities\FileAssocia
 	#endif
 #endsub
 #define FileHandle
-#for {FileHandle = FileOpen(AddBackslash(SourcePath)+"data_associations.list"); \
+#for {FileHandle = FileOpen(AddBackslash(BUILD_DIR)+"plug-ins\file_associations.list"); \
   FileHandle && !FileEof(FileHandle); FileLine = FileRead(FileHandle)} \
   ProcessAssociation
 #if FileHandle
@@ -482,14 +483,14 @@ Root: HKA; Subkey: "Software\GIMP {#GIMP_MUTEX_VERSION}\Capabilities\FileAssocia
 #endif
 ;Associations (special case for .xcf files)
 Root: HKA; Subkey: "Software\Classes\.xcf\OpenWithProgids"; ValueType: string; ValueName: "GIMP{#GIMP_MUTEX_VERSION}.xcf"; ValueData: ""; Flags: uninsdeletevalue
-Root: HKA; Subkey: "Software\Classes\GIMP{#GIMP_MUTEX_VERSION}.xcf"; ValueType: string; ValueName: ""; ValueData: "GIMP {#CUSTOM_GIMP_VERSION} {#UpperCase(FileLine)}"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\GIMP{#GIMP_MUTEX_VERSION}.xcf"; ValueType: string; ValueName: ""; ValueData: "GIMP {#CUSTOM_GIMP_VERSION} XCF"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\GIMP{#GIMP_MUTEX_VERSION}.xcf\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\bin\gimp-{#GIMP_MUTEX_VERSION}.exe,1"
 Root: HKA; Subkey: "Software\Classes\GIMP{#GIMP_MUTEX_VERSION}.xcf\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\bin\gimp-{#GIMP_MUTEX_VERSION}.exe"" ""%1"""
 Root: HKA; Subkey: "Software\Classes\Applications\gimp-{#GIMP_MUTEX_VERSION}.exe\SupportedTypes"; ValueType: string; ValueName: ".xcf"; ValueData: ""
 Root: HKA; Subkey: "Software\GIMP {#GIMP_MUTEX_VERSION}\Capabilities\FileAssociations"; ValueType: string; ValueName: ".xcf"; ValueData: "GIMP{#GIMP_MUTEX_VERSION}.xcf"
 ;Associations (make association for .ico files but do not set DefaultIcon since their content is the DefaultIcon)
 Root: HKA; Subkey: "Software\Classes\.ico\OpenWithProgids"; ValueType: string; ValueName: "GIMP{#GIMP_MUTEX_VERSION}.ico"; ValueData: ""; Flags: uninsdeletevalue
-Root: HKA; Subkey: "Software\Classes\GIMP{#GIMP_MUTEX_VERSION}.ico"; ValueType: string; ValueName: ""; ValueData: "GIMP {#CUSTOM_GIMP_VERSION}"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\GIMP{#GIMP_MUTEX_VERSION}.ico"; ValueType: string; ValueName: ""; ValueData: "GIMP {#CUSTOM_GIMP_VERSION} ICO"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\GIMP{#GIMP_MUTEX_VERSION}.ico\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "%1"
 Root: HKA; Subkey: "Software\Classes\GIMP{#GIMP_MUTEX_VERSION}.ico\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\bin\gimp-{#GIMP_MUTEX_VERSION}.exe"" ""%1"""
 Root: HKA; Subkey: "Software\Classes\Applications\gimp-{#GIMP_MUTEX_VERSION}.exe\SupportedTypes"; ValueType: string; ValueName: ".ico"; ValueData: ""
@@ -678,7 +679,7 @@ begin
 end;
 
 function InitializeSetup(): Boolean;
-#if (Defined(GIMP_UNSTABLE) && GIMP_UNSTABLE != "") || (Defined(GIMP_RC_VERSION) && GIMP_RC_VERSION != "") || (!Defined(GIMP_RELEASE) || GIMP_RELEASE=="") || Defined(DEVEL_WARNING)
+#if Defined(GIMP_UNSTABLE) || Defined(GIMP_RC_VERSION) || !Defined(GIMP_RELEASE)|| Defined(DEVEL_WARNING)
 var Message,Buttons: TArrayOfString;
 #endif
 begin
@@ -697,7 +698,7 @@ begin
 		exit;
 
 //Unstable version warning
-#if (Defined(GIMP_UNSTABLE) && GIMP_UNSTABLE != "") || (Defined(GIMP_RC_VERSION) && GIMP_RC_VERSION != "") || (!Defined(GIMP_RELEASE) || GIMP_RELEASE=="") || Defined(DEVEL_WARNING)
+#if Defined(GIMP_UNSTABLE) || Defined(GIMP_RC_VERSION) || !Defined(GIMP_RELEASE) || Defined(DEVEL_WARNING)
 	Explode(Message, CustomMessage('DevelopmentWarning'), #13#10);
 	SetArrayLength(Buttons,2);
 	Buttons[0] := CustomMessage('DevelopmentButtonContinue');
@@ -1166,6 +1167,10 @@ end;
 
 
 //7.1 BEFORE INSTALL
+procedure PreparingFaceLift();
+begin
+	WizardForm.Bevel.Visible := False;
+end;
 
 //Create restore point
 procedure RestorePoint();
@@ -1537,7 +1542,7 @@ end;
 
 
 //7.2 INSTALL: show GIMP text (aka billboard) above progress bar
-#if Defined(GIMP_UNSTABLE) && GIMP_UNSTABLE != ""
+#if Defined(GIMP_UNSTABLE)
 const
 	GIMP_URL = 'https://gimp.org/downloads/devel/';
 #else
@@ -1656,7 +1661,7 @@ begin
 		InterpFile := ExpandConstant('{app}\lib\gimp\{#GIMP_PKGCONFIG_VERSION}\interpreters\pygimp.interp');
     DebugMsg('PrepareInterp','Writing interpreter file for gimp-python: ' + InterpFile);
 
-#if (Defined(GIMP_UNSTABLE) && GIMP_UNSTABLE != "") || (!Defined(GIMP_RELEASE) || GIMP_RELEASE=="")
+#if Defined(GIMP_UNSTABLE) || !Defined(GIMP_RELEASE)
 		//python.exe is prefered in unstable versions because of error output
 		#define PYTHON="python.exe"
 #else
@@ -1844,6 +1849,8 @@ begin
 			SelectComponentsFaceLift();
 		wpReady:
 			ReadyFaceLift();
+		wpPreparing:
+			PreparingFaceLift();
 		wpInstalling:
 			InstallingFaceLift();
 	end;

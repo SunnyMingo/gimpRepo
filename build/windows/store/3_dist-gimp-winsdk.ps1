@@ -229,19 +229,20 @@ foreach ($bundle in $supported_archs)
         (Get-Content $msix_arch\AppxManifest.xml) | Foreach-Object {$_ -replace "@CUSTOM_GIMP_VERSION@","$CUSTOM_GIMP_VERSION"} |
         Set-Content $msix_arch\AppxManifest.xml
         ### Set GIMP mutex version (major.minor or major)
-        if ($GIMP_UNSTABLE)
+        if (-not $GIMP_RELEASE -or $GIMP_IS_RC_GIT)
           {
-            $gimp_mutex_version="$GIMP_APP_VERSION"
+            $channel_suffix=" (Insider)"
           }
         else
           {
-            $gimp_mutex_version="$major"
+            $mutex_suffix="-$GIMP_MUTEX_VERSION"
           }
-        (Get-Content $msix_arch\AppxManifest.xml) | Foreach-Object {$_ -replace "@GIMP_MUTEX_VERSION@","$gimp_mutex_version"} |
+        (Get-Content $msix_arch\AppxManifest.xml)                         | Foreach-Object {$_ -replace "@GIMP_MUTEX_VERSION@","$GIMP_MUTEX_VERSION"} |
+        Foreach-Object {$_ -replace "@CHANNEL_SUFFIX@","$channel_suffix"} | Foreach-Object {$_ -replace "@MUTEX_SUFFIX@","$mutex_suffix"}             |
         Set-Content $msix_arch\AppxManifest.xml
         ### Match supported filetypes
-        $file_types = Get-Content 'build\windows\installer\data_associations.list'       | Foreach-Object {"              <uap:FileType>." + $_} |
-                      Foreach-Object {$_ +  "</uap:FileType>"}                           | Where-Object {$_ -notmatch 'xcf'}
+        $file_types = Get-Content "$build_dir\plug-ins\file_associations.list" | Foreach-Object {"              <uap:FileType>." + $_} |
+                      Foreach-Object {$_ +  "</uap:FileType>"}                 | Where-Object {$_ -notmatch 'xcf'}
         (Get-Content $msix_arch\AppxManifest.xml) | Foreach-Object {$_ -replace "@FILE_TYPES@","$file_types"}  |
         Set-Content $msix_arch\AppxManifest.xml
 
@@ -297,6 +298,7 @@ foreach ($bundle in $supported_archs)
             Write-Output "(INFO): making $APPXSYM"
             Get-ChildItem $msix_arch -Filter *.pdb -Recurse | Compress-Archive -DestinationPath "$APPXSYM.zip"
             Rename-Item "$APPXSYM.zip" "$APPXSYM"
+            #(To not ship .pdb we need an online symbol server pointed on _NT_SYMBOL_PATH)
             #Get-ChildItem $msix_arch -Include *.pdb -Recurse -Force | Remove-Item -Recurse -Force
           }
 
@@ -340,12 +342,6 @@ if (((Test-Path $a64_bundle) -and (Test-Path $x64_bundle)) -and (Get-ChildItem *
         Remove-Item *.msixbundle -Force
       }
     Write-Output "$([char]27)[0Ksection_end:$(Get-Date -UFormat %s -Millisecond 0):msix_making$([char]13)$([char]27)[0K"
-  }
-
-Remove-Item .gitignore
-if (Test-Path .gitignore.bak -Type Leaf)
-  {
-    Rename-Item .gitignore.bak .gitignore
   }
 
 
@@ -415,41 +411,46 @@ if (-not $GIMP_RELEASE -or $GIMP_IS_RC_GIT)
         ## We need to manually check failures in pre-7.4 PS
         $pseudo_gimp = "pseudo-gimp_$(Get-Date -UFormat %s -Millisecond 0)"
         New-SelfSignedCertificate -Type Custom -Subject "$(([xml](Get-Content build\windows\store\AppxManifest.xml)).Package.Identity.Publisher)" -KeyUsage DigitalSignature -FriendlyName "$pseudo_gimp" -CertStoreLocation "Cert:\CurrentUser\My" -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}") | Out-Null
-        Export-PfxCertificate -Cert "Cert:\CurrentUser\My\$(Get-ChildItem Cert:\CurrentUser\My | Where-Object FriendlyName -EQ "$pseudo_gimp" | Select-Object -ExpandProperty Thumbprint)" -FilePath "build/windows/store/${pseudo_gimp}.pfx" -Password (ConvertTo-SecureString -String eek -Force -AsPlainText) | Out-Null
+        Export-PfxCertificate -Cert "Cert:\CurrentUser\My\$(Get-ChildItem Cert:\CurrentUser\My | Where-Object FriendlyName -EQ "$pseudo_gimp" | Select-Object -ExpandProperty Thumbprint)" -FilePath "${pseudo_gimp}.pfx" -Password (ConvertTo-SecureString -String eek -Force -AsPlainText) | Out-Null
         Remove-Item "Cert:\CurrentUser\My\$(Get-ChildItem Cert:\CurrentUser\My | Where-Object FriendlyName -EQ "$pseudo_gimp" | Select-Object -ExpandProperty Thumbprint)"
-        if ($GITLAB_CI)
-          {
-            $OUTPUT_DIR = 'build\windows\store\_Output\'
-            $OUTPUT_DIR_PARTIAL = '_Output\'
-            New-Item $OUTPUT_DIR -ItemType Directory -Force | Out-Null
-            Move-Item build\windows\store\$pseudo_gimp.pfx $OUTPUT_DIR
-          }
-        Write-Host "(ERROR): Self-signing certificate expired. Please commit the generated '${OUTPUT_DIR}${pseudo_gimp}.pfx' on 'build\windows\store\'." -ForegroundColor red
-        $sha256 = (Get-FileHash build\windows\store\${OUTPUT_DIR_PARTIAL}${pseudo_gimp}.pfx -Algorithm SHA256 | Select-Object -ExpandProperty Hash).ToLower()
-        Write-Output "(INFO): ${pseudo_gimp}.pfx SHA-256: $sha256"
-        exit 1
+        Write-Host "(ERROR): Self-signing certificate expired. Please commit the generated '${pseudo_gimp}.pfx' on 'build\windows\store\'." -ForegroundColor red
+        $sha256_pfx = (Get-FileHash "${pseudo_gimp}.pfx" -Algorithm SHA256 | Select-Object -ExpandProperty Hash).ToLower()
+        Write-Output "(INFO): ${pseudo_gimp}.pfx SHA-256: $sha256_pfx"
       }
-    Copy-Item build\windows\store\pseudo-gimp*.pfx pseudo-gimp.pfx -Recurse
+    else
+      {
+        Copy-Item build\windows\store\pseudo-gimp*.pfx pseudo-gimp.pfx -Recurse
 
-    ## Generate checksums
-    $sha256 = (Get-FileHash $MSIX_ARTIFACT -Algorithm SHA256 | Select-Object -ExpandProperty Hash).ToLower()
-    Write-Output "(INFO): $MSIX_ARTIFACT SHA-256: $sha256"
-    $sha512 = (Get-FileHash $MSIX_ARTIFACT -Algorithm SHA512 | Select-Object -ExpandProperty Hash).ToLower()
-    Write-Output "(INFO): $MSIX_ARTIFACT SHA-512: $sha512"
-    Write-Output "$([char]27)[0Ksection_end:$(Get-Date -UFormat %s -Millisecond 0):msix_trust${msix_arch}$([char]13)$([char]27)[0K"
+        ## Generate checksums
+        $sha256 = (Get-FileHash $MSIX_ARTIFACT -Algorithm SHA256 | Select-Object -ExpandProperty Hash).ToLower()
+        Write-Output "(INFO): $MSIX_ARTIFACT SHA-256: $sha256"
+        $sha512 = (Get-FileHash $MSIX_ARTIFACT -Algorithm SHA512 | Select-Object -ExpandProperty Hash).ToLower()
+        Write-Output "(INFO): $MSIX_ARTIFACT SHA-512: $sha512"
+        Write-Output "$([char]27)[0Ksection_end:$(Get-Date -UFormat %s -Millisecond 0):msix_trust${msix_arch}$([char]13)$([char]27)[0K"
+      }
   }
 
+
+Remove-Item .gitignore
+if (Test-Path .gitignore.bak -Type Leaf)
+  {
+    Rename-Item .gitignore.bak .gitignore
+  }
 
 if ($GITLAB_CI)
   {
     # GitLab doesn't support wildcards when using "expose_as" so let's move to a dir
     $OUTPUT_DIR = "$PWD\build\windows\store\_Output"
     New-Item $OUTPUT_DIR -ItemType Directory -Force | Out-Null
-    Move-Item $MSIX_ARTIFACT $OUTPUT_DIR -Force
     if (-not $GIMP_RELEASE -or $GIMP_IS_RC_GIT)
       {
-        Copy-Item pseudo-gimp.pfx $OUTPUT_DIR
+        Move-Item pseudo-gimp*.pfx $OUTPUT_DIR
       }
+    if ($sha256_pfx)
+      {
+        exit 1
+      }
+    Move-Item $MSIX_ARTIFACT $OUTPUT_DIR -Force
   }
 
 

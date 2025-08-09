@@ -41,11 +41,15 @@ gboolean      gimp_image_get_popup_size     (GimpViewable *viewable,
 GimpTempBuf * gimp_image_get_new_preview    (GimpViewable *viewable,
                                              GimpContext  *context,
                                              gint          width,
-                                             gint          height);
+                                             gint          height,
+                                             GeglColor    *color,
+                                             GeglColor    *background);
 GdkPixbuf   * gimp_image_get_new_pixbuf     (GimpViewable *viewable,
                                              GimpContext  *context,
                                              gint          width,
-                                             gint          height);
+                                             gint          height,
+                                             GeglColor    *color,
+                                             GeglColor    *background);
 
 
 #endif /* __GIMP_IMAGE_PREVIEW_H__ */

@@ -43,7 +43,6 @@
 #include "core/gimpimage-undo.h"
 #include "core/gimpimage-undo-push.h"
 #include "core/gimpimage.h"
-#include "core/gimpitemlist.h"
 #include "core/gimpitemundo.h"
 #include "core/gimplayer.h"
 #include "core/gimplayer-floating-selection.h"
@@ -149,8 +148,6 @@ static void       gimp_layer_tree_view_layer_signal_handler       (GimpLayer    
                                                                    GimpLayerTreeView          *view);
 static void       gimp_layer_tree_view_update_options             (GimpLayerTreeView          *view,
                                                                    GList                      *layers);
-static void       gimp_layer_tree_view_update_menu                (GimpLayerTreeView          *view,
-                                                                   GList                      *layers);
 static void       gimp_layer_tree_view_update_highlight           (GimpLayerTreeView          *view);
 static void       gimp_layer_tree_view_mask_update                (GimpLayerTreeView          *view,
                                                                    GtkTreeIter                *iter,
@@ -199,14 +196,36 @@ gimp_layer_tree_view_class_init (GimpLayerTreeViewClass *klass)
   tree_view_class = GIMP_CONTAINER_TREE_VIEW_CLASS (klass);
   item_view_class = GIMP_ITEM_TREE_VIEW_CLASS (klass);
 
-  object_class->constructed = gimp_layer_tree_view_constructed;
-  object_class->finalize    = gimp_layer_tree_view_finalize;
+  object_class->constructed           = gimp_layer_tree_view_constructed;
+  object_class->finalize              = gimp_layer_tree_view_finalize;
 
-  tree_view_class->drop_possible   = gimp_layer_tree_view_drop_possible;
-  tree_view_class->drop_color      = gimp_layer_tree_view_drop_color;
-  tree_view_class->drop_uri_list   = gimp_layer_tree_view_drop_uri_list;
-  tree_view_class->drop_component  = gimp_layer_tree_view_drop_component;
-  tree_view_class->drop_pixbuf     = gimp_layer_tree_view_drop_pixbuf;
+  tree_view_class->drop_possible      = gimp_layer_tree_view_drop_possible;
+  tree_view_class->drop_color         = gimp_layer_tree_view_drop_color;
+  tree_view_class->drop_uri_list      = gimp_layer_tree_view_drop_uri_list;
+  tree_view_class->drop_component     = gimp_layer_tree_view_drop_component;
+  tree_view_class->drop_pixbuf        = gimp_layer_tree_view_drop_pixbuf;
+
+  item_view_class->item_type          = GIMP_TYPE_LAYER;
+  item_view_class->signal_name        = "selected-layers-changed";
+
+  item_view_class->set_image          = gimp_layer_tree_view_set_image;
+  item_view_class->get_container      = gimp_image_get_layers;
+  item_view_class->get_selected_items = (GimpGetItemsFunc) gimp_image_get_selected_layers;
+  item_view_class->set_selected_items = (GimpSetItemsFunc) gimp_image_set_selected_layers;
+  item_view_class->add_item           = (GimpAddItemFunc) gimp_image_add_layer;
+  item_view_class->remove_item        = (GimpRemoveItemFunc) gimp_image_remove_layer;
+  item_view_class->new_item           = gimp_layer_tree_view_item_new;
+
+  item_view_class->action_group        = "layers";
+  item_view_class->activate_action     = "layers-edit";
+  item_view_class->new_action          = "layers-new";
+  item_view_class->new_default_action  = "layers-new-last-values";
+  item_view_class->raise_action        = "layers-raise";
+  item_view_class->raise_top_action    = "layers-raise-to-top";
+  item_view_class->lower_action        = "layers-lower";
+  item_view_class->lower_bottom_action = "layers-lower-to-bottom";
+  item_view_class->duplicate_action    = "layers-duplicate";
+  item_view_class->delete_action       = "layers-delete";
 
   item_view_class->move_cursor_up_action        = "layers-select-previous";
   item_view_class->move_cursor_down_action      = "layers-select-next";
@@ -215,27 +234,6 @@ gimp_layer_tree_view_class_init (GimpLayerTreeViewClass *klass)
   item_view_class->move_cursor_start_action     = "layers-select-top";
   item_view_class->move_cursor_end_action       = "layers-select-bottom";
 
-  item_view_class->item_type       = GIMP_TYPE_LAYER;
-  item_view_class->signal_name     = "selected-layers-changed";
-
-  item_view_class->set_image       = gimp_layer_tree_view_set_image;
-  item_view_class->get_container   = gimp_image_get_layers;
-  item_view_class->get_selected_items = (GimpGetItemsFunc) gimp_image_get_selected_layers;
-  item_view_class->set_selected_items = (GimpSetItemsFunc) gimp_image_set_selected_layers;
-  item_view_class->add_item        = (GimpAddItemFunc) gimp_image_add_layer;
-  item_view_class->remove_item     = (GimpRemoveItemFunc) gimp_image_remove_layer;
-  item_view_class->new_item        = gimp_layer_tree_view_item_new;
-
-  item_view_class->action_group            = "layers";
-  item_view_class->activate_action         = "layers-edit";
-  item_view_class->new_action              = "layers-new";
-  item_view_class->new_default_action      = "layers-new-last-values";
-  item_view_class->raise_action            = "layers-raise";
-  item_view_class->raise_top_action        = "layers-raise-to-top";
-  item_view_class->lower_action            = "layers-lower";
-  item_view_class->lower_bottom_action     = "layers-lower-to-bottom";
-  item_view_class->duplicate_action        = "layers-duplicate";
-  item_view_class->delete_action           = "layers-delete";
   item_view_class->lock_content_help_id    = GIMP_HELP_LAYER_LOCK_PIXELS;
   item_view_class->lock_position_help_id   = GIMP_HELP_LAYER_LOCK_POSITION;
   item_view_class->lock_visibility_help_id = GIMP_HELP_LAYER_LOCK_VISIBILITY;
@@ -637,7 +635,6 @@ gimp_layer_tree_view_select_items (GimpContainerView *view,
             }
 
           gimp_layer_tree_view_update_options (layer_view, items);
-          gimp_layer_tree_view_update_menu (layer_view, items);
         }
     }
 
@@ -1231,44 +1228,6 @@ gimp_layer_tree_view_update_options (GimpLayerTreeView *view,
 
 #undef BLOCK
 #undef UNBLOCK
-
-
-static void
-gimp_layer_tree_view_update_menu (GimpLayerTreeView *layer_view,
-                                  GList             *layers)
-{
-  GimpUIManager   *ui_manager = gimp_editor_get_ui_manager (GIMP_EDITOR (layer_view));
-  GimpActionGroup *group;
-  GList           *iter;
-  gboolean         have_masks         = FALSE;
-  gboolean         all_masks_shown    = TRUE;
-  gboolean         all_masks_disabled = TRUE;
-
-  group = gimp_ui_manager_get_action_group (ui_manager, "layers");
-
-  for (iter = layers; iter; iter = iter->next)
-    {
-      if (gimp_layer_get_mask (iter->data))
-        {
-          have_masks = TRUE;
-          if (! gimp_layer_get_show_mask (iter->data))
-            all_masks_shown = FALSE;
-          if (gimp_layer_get_apply_mask (iter->data))
-            all_masks_disabled = FALSE;
-        }
-    }
-
-  gimp_action_group_set_action_active (group, "layers-mask-show",
-                                       have_masks && all_masks_shown);
-  gimp_action_group_set_action_active (group, "layers-mask-disable",
-                                       have_masks && all_masks_disabled);
-
-  /* Only one layer mask at a time can be edited. */
-  gimp_action_group_set_action_active (group, "layers-mask-edit",
-                                       g_list_length (layers) == 1 &&
-                                       gimp_layer_get_mask (layers->data) &&
-                                       gimp_layer_get_edit_mask (layers->data));
-}
 
 static void
 gimp_layer_tree_view_update_highlight (GimpLayerTreeView *layer_view)

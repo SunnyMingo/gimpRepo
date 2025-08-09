@@ -79,19 +79,27 @@ struct _GimpViewableClass
   GimpTempBuf   * (* get_preview)        (GimpViewable  *viewable,
                                           GimpContext   *context,
                                           gint           width,
-                                          gint           height);
+                                          gint           height,
+                                          GeglColor     *fg_color,
+                                          GeglColor     *background);
   GimpTempBuf   * (* get_new_preview)    (GimpViewable  *viewable,
                                           GimpContext   *context,
                                           gint           width,
-                                          gint           height);
+                                          gint           height,
+                                          GeglColor     *fg_color,
+                                          GeglColor     *background);
   GdkPixbuf     * (* get_pixbuf)         (GimpViewable  *viewable,
                                           GimpContext   *context,
                                           gint           width,
-                                          gint           height);
+                                          gint           height,
+                                          GeglColor     *fg_color,
+                                          GeglColor     *background);
   GdkPixbuf     * (* get_new_pixbuf)     (GimpViewable  *viewable,
                                           GimpContext   *context,
                                           gint           width,
-                                          gint           height);
+                                          gint           height,
+                                          GeglColor     *fg_color,
+                                          GeglColor     *background);
   gchar         * (* get_description)    (GimpViewable  *viewable,
                                           gchar        **tooltip);
 
@@ -144,11 +152,15 @@ gboolean        gimp_viewable_get_popup_size     (GimpViewable  *viewable,
 GimpTempBuf   * gimp_viewable_get_preview        (GimpViewable  *viewable,
                                                   GimpContext   *context,
                                                   gint           width,
-                                                  gint           height);
+                                                  gint           height,
+                                                  GeglColor     *fg_color,
+                                                  GeglColor     *bg_color);
 GimpTempBuf   * gimp_viewable_get_new_preview    (GimpViewable  *viewable,
                                                   GimpContext   *context,
                                                   gint           width,
-                                                  gint           height);
+                                                  gint           height,
+                                                  GeglColor     *fg_color,
+                                                  GeglColor     *bg_color);
 
 GimpTempBuf   * gimp_viewable_get_dummy_preview  (GimpViewable  *viewable,
                                                   gint           width,
@@ -158,11 +170,15 @@ GimpTempBuf   * gimp_viewable_get_dummy_preview  (GimpViewable  *viewable,
 GdkPixbuf     * gimp_viewable_get_pixbuf         (GimpViewable  *viewable,
                                                   GimpContext   *context,
                                                   gint           width,
-                                                  gint           height);
+                                                  gint           height,
+                                                  GeglColor     *color,
+                                                  GeglColor     *background);
 GdkPixbuf     * gimp_viewable_get_new_pixbuf     (GimpViewable  *viewable,
                                                   GimpContext   *context,
                                                   gint           width,
-                                                  gint           height);
+                                                  gint           height,
+                                                  GeglColor     *color,
+                                                  GeglColor     *background);
 
 GdkPixbuf     * gimp_viewable_get_dummy_pixbuf   (GimpViewable  *viewable,
                                                   gint           width,

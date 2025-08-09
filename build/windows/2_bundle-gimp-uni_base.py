@@ -43,6 +43,22 @@ def bundle(src_root, pattern):
       shutil.copytree(src_path, dest_path, dirs_exist_ok=True)
     else:
       shutil.copy2(src_path, dest_path)
+      ## Process .typelib dependencies
+      if str(src_path).endswith(".typelib"):
+        def process_typelib(path, typelib_list=None):
+          cmd = ['g-ir-inspect', '--print-typelibs', os.path.basename(path).split('-')[0]]
+          result = subprocess.run(cmd, capture_output=True, text=True)
+          for line in result.stdout.splitlines():
+            typelib = line.replace("typelib: ", "").strip()
+            if typelib_list is None:
+              typelib_list = set()
+            if typelib not in typelib_list:
+              typelib_list.add(typelib)
+              typelib_path = Path(f"{MSYSTEM_PREFIX}/lib/girepository-1.0/{typelib}.typelib")
+              if typelib_path.exists():
+                shutil.copy2(typelib_path, dest_path.parent)
+              process_typelib(typelib)
+        process_typelib(src_path)
 
 def clean(base_path, pattern):
   base_path = Path(base_path)
@@ -71,11 +87,7 @@ with open("config.h") as file:
     if match:
       key, value = match.groups()
       os.environ[key] = value.strip().strip('"').strip("'")
-if os.getenv('GIMP_UNSTABLE'):
-  gimp_mutex_version = os.getenv('GIMP_APP_VERSION')
-else:
-  gimp_mutex_version = re.search(r'\d+', os.getenv('GIMP_APP_VERSION')).group()
-(GIMP_DISTRIB / "gimp.cmd").write_text(f"powershell bin\\gimp-{gimp_mutex_version}.exe\n")
+(GIMP_DISTRIB / "gimp.cmd").write_text(f"powershell bin\\gimp-{os.getenv('GIMP_MUTEX_VERSION')}.exe\n")
 
 
 ## Settings.
@@ -112,7 +124,7 @@ bundle(MSYSTEM_PREFIX, "lib/gdk-pixbuf-*/*/loaders/libpixbufloader-tiff.dll")
 
 ## Resources.
 bundle(GIMP_PREFIX, "share/gimp")
-### Needed for file dialogs
+### Needed for file dialogs (only .compiled file is needed on MS Windows)
 bundle(MSYSTEM_PREFIX, "share/glib-*/schemas/gschemas.compiled")
 ### Needed to not crash UI. See: https://gitlab.gnome.org/GNOME/gimp/-/issues/6165
 bundle(MSYSTEM_PREFIX, "share/icons/Adwaita")
@@ -131,8 +143,6 @@ for lang in lang_array:
     bundle(MSYSTEM_PREFIX, f"share/locale/{lang}/LC_MESSAGES/gtk*.mo")
     # For language list in text tool options
     bundle(MSYSTEM_PREFIX, f"share/locale/{lang}/LC_MESSAGES/iso_639_3.mo")
-### Needed for welcome page
-bundle(GIMP_PREFIX, "share/metainfo/org.gimp*.xml")
 ### mypaint brushes
 bundle(MSYSTEM_PREFIX, "share/mypaint-data")
 ### Needed for full CJK and Cyrillic support in file-pdf
@@ -165,8 +175,7 @@ if not os.getenv("GIMP_UNSTABLE") and os.getenv("GIMP_RELEASE"):
   bundle(MSYSTEM_PREFIX, "bin/gspawn*-helper.exe")
   
 ## Binaries for GObject Introspection support. See: https://gitlab.gnome.org/GNOME/gimp/-/issues/13170
-bundle(GIMP_PREFIX, "lib/girepository-*")
-bundle(MSYSTEM_PREFIX, "lib/girepository-*")
+bundle(GIMP_PREFIX, "lib/girepository-*/*.typelib")
 bundle(MSYSTEM_PREFIX, "bin/libgirepository-*.dll")
 ### FIXME: luajit crashes at startup: See: https://gitlab.gnome.org/GNOME/gimp/-/issues/11597
 #bundle(MSYSTEM_PREFIX, "bin/luajit.exe")

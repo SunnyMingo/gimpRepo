@@ -89,25 +89,19 @@ conf.set_quoted('GIMP_VERSION', gimp_version)
 
 # GIMP_UNSTABLE tells if we are on an unstable or stable development branch.
 stable = (gimp_app_version_minor % 2 == 0)
-gimp_unstable = stable ? false : 1
-if gimp_unstable != false
-  conf.set('GIMP_UNSTABLE', gimp_unstable)
-endif
+conf.set('GIMP_UNSTABLE', stable ? false : 1)
 
 # GIMP_RELEASE tells if this is a release or in-between release (git) code.
 release = (gimp_app_version_micro % 2 == 0)
 conf.set('GIMP_RELEASE', release ? 1 : false)
 
 # GIMP_RC_VERSION can only be set on release candidates.
-gimp_rc_version = release and gimp_app_version_rc > 0 ? gimp_app_version_rc : false
-if gimp_rc_version != false
-  conf.set('GIMP_RC_VERSION', gimp_rc_version)
-endif
+conf.set('GIMP_RC_VERSION', release and gimp_app_version_rc > 0 ? gimp_app_version_rc : false)
 # GIMP_IS_GIT can only be set during development of a RC.
 conf.set('GIMP_IS_RC_GIT', gimp_rc_git ? 1 : false)
 
 # Mutex version
-if gimp_unstable != false
+if not stable
   conf.set_quoted('GIMP_MUTEX_VERSION', gimp_app_version)
 else
   conf.set_quoted('GIMP_MUTEX_VERSION', gimp_app_version_major.to_string())
@@ -748,44 +742,12 @@ have_doc_shooter= x11_target
 ################################################################################
 # Plugins (optional dependencies)
 
-# The list of MIME types that are supported by plug-ins
-MIMEtypes = [
-  'image/bmp',
-  'image/g3fax',
-  'image/gif',
-  'image/svg+xml',
-  'image/x-compressed-xcf',
-  'image/x-fits',
-  'image/x-gimp-gbr',
-  'image/x-gimp-gih',
-  'image/x-gimp-pat',
-  'image/x-pcx',
-  'image/x-portable-anymap',
-  'image/x-portable-bitmap',
-  'image/x-portable-graymap',
-  'image/x-portable-pixmap',
-  'image/x-psd',
-  'image/x-sgi',
-  'image/x-sun-raster',
-  'image/x-tga',
-  'image/x-xbitmap',
-  'image/x-xcf',
-  'image/x-xwindowdump',
-]
-
-
-
 libtiff_minver = '4.0.0'
 libtiff = dependency('libtiff-4', version: '>=' + libtiff_minver)
-MIMEtypes += 'image/tiff'
-
 
 libjpeg = dependency('libjpeg')
-MIMEtypes += 'image/jpeg'
-
 
 zlib = dependency('zlib')
-MIMEtypes += 'image/x-psp'
 
 # Compiler-provided headers can't be found in crossroads environment
 if not meson.is_cross_build()
@@ -799,15 +761,12 @@ liblzma = dependency('liblzma', version: '>='+liblzma_minver)
 
 
 ghostscript = cc.find_library('gs', required: get_option('ghostscript'))
-if ghostscript.found()
-  MIMEtypes += 'application/postscript'
-else
+if not ghostscript.found()
   ghostscript = disabler()
 endif
 
 libpng_minver = '1.6.25'
 libpng = dependency('libpng', version: '>='+libpng_minver)
-MIMEtypes += [ 'image/png', 'image/x-icon']
 
 libmng = dependency('libmng', required: get_option('mng'))
 
@@ -827,14 +786,8 @@ endif
 libaa = cc.find_library('aa', required: get_option('aa'))
 
 libxpm = dependency('xpm', required: get_option('xpm'))
-if libxpm.found()
-  MIMEtypes += 'image/x-xpixmap'
-endif
 
 have_qoi = cc.has_header('qoi.h')
-if have_qoi
-  MIMEtypes += 'image/qoi'
-endif
 
 libiff = dependency('libiff', required: get_option('ilbm'))
 libilbm = dependency('libilbm', required: get_option('ilbm'))
@@ -843,17 +796,11 @@ if libiff.found() and libilbm.found()
 else
   have_ilbm = cc.has_header('libilbm/ilbm.h', required: get_option('ilbm'))
 endif
-if have_ilbm
-  MIMEtypes += 'image/x-ilbm'
-endif
 
 openexr_minver = '1.6.1'
 openexr = dependency('OpenEXR', version: '>='+openexr_minver,
   required: get_option('openexr')
 )
-if openexr.found()
-  MIMEtypes += 'image/x-exr'
-endif
 
 webp_minver = '0.6.0'
 webp_libs = [
@@ -865,13 +812,6 @@ webp_found = true
 foreach lib : webp_libs
   webp_found = webp_found and  lib.found()
 endforeach
-
-if webp_found
-  MIMEtypes += [
-    'image/x-webp',
-    'image/webp'
-  ]
-endif
 
 libheif_minver = '1.15.1'
 libheif = dependency('libheif', version: '>='+libheif_minver,
@@ -966,17 +906,6 @@ if have_heif
   if not can_import_heic and not can_import_avif
     have_heif = false
   endif
-
-  if have_heif
-    # Listing support for both HEIC and AVIF if we build with HEIF support,
-    # because codecs can be added at any time later and we won't be able to edit
-    # the desktop file once it's installed. See discussion in #9080.
-    MIMEtypes += [
-      'image/heif',
-      'image/heic',
-      'image/avif'
-    ]
-  endif
 endif
 
 have_vala = add_languages('vala', required: get_option('vala'), native: false)
@@ -1020,24 +949,15 @@ cairopdf = dependency('cairo-pdf', version: '>='+cairopdf_minver,
   required: get_option('cairo-pdf')
 )
 
-# PDF import support is a granted feature.
-MIMEtypes += 'application/pdf'
-
 wmf_minver = '0.2.8'
 wmf = dependency('libwmf', version: '>='+wmf_minver,
   required: get_option('wmf')
 )
-if wmf.found()
-  MIMEtypes += 'image/x-wmf'
-endif
 
 openjpeg_minver = '2.1.0'
 openjpeg = dependency('libopenjp2', version: '>='+openjpeg_minver,
   required: get_option('jpeg2000')
 )
-if openjpeg.found()
-  MIMEtypes += [ 'image/jp2', 'image/jpeg2000', 'image/jpx', ]
-endif
 
 jpegxl_minver  = '0.7.0'
 libjxl         = dependency('libjxl',
@@ -1048,14 +968,8 @@ libjxl_threads = dependency('libjxl_threads',
                             version: '>='+jpegxl_minver,
                             required: get_option('jpeg-xl')
 )
-if libjxl.found() and libjxl_threads.found()
-  MIMEtypes += 'image/jxl'
-endif
 
 xmc = dependency('xcursor', required: get_option('xcursor'))
-if xmc.found()
-  MIMEtypes += 'image/x-xcursor'
-endif
 
 
 alsa = dependency('alsa', version: '>=1.0.0', required: get_option('alsa'))
@@ -1099,9 +1013,6 @@ endif
 conf.set('HAVE_DX_DINPUT', directx.found())
 
 cfitsio_dep = dependency('cfitsio', required: get_option('fits'))
-if cfitsio_dep.found()
-  MIMEtypes += 'image/fits'
-endif
 
 
 ################################################################################
@@ -1181,8 +1092,6 @@ message('Found PyGObject: @0@'.format(pygobject_found))
 if not pygobject_found
   error('PyGObject is required.')
 endif
-
-MIMEtypes += 'image/openraster'
 
 ## Javascript
 
@@ -1936,9 +1845,8 @@ subdir('po-python')
 subdir('po-script-fu')
 subdir('po-tags')
 subdir('po-tips')
-# Data / Desktop / xml files
+# Data / xml files
 subdir('data')
-subdir('desktop')
 subdir('etc')
 subdir('menus')
 subdir('themes')
@@ -1963,6 +1871,9 @@ subdir('plug-ins')
 subdir('app')
 subdir('app-tools')
 
+# Desktop files
+subdir('desktop')
+
 ################################################################################
 # Make GIMP runnable without being installed for unit-testing or as a build
 # tool.
@@ -1980,7 +1891,7 @@ if meson.can_run_host_binaries() and have_gobject_introspection
   else
     gimp_real_exe = gimpmain_exe
   endif
-  gimp_exe_depends = [gimp_real_exe]
+  gimp_exe_depends = [gimp_real_exe, libgimp_gir, libgimpui_gir] + plugin_custom_targets
   gimp_run_env.set('GIMP_SELF_IN_BUILD', gimp_real_exe.full_path())
 
   menu_paths=meson.global_build_root() / 'menus:' + meson.global_source_root() / 'menus'
@@ -1994,7 +1905,7 @@ if meson.can_run_host_binaries() and have_gobject_introspection
 
   gimp_run_env.set('GIMP_TESTING_INTERPRETER_DIRS', meson.global_build_root() / 'plug-ins/python/')
   gimp_run_env.append('GIMP_TESTING_INTERPRETER_DIRS', meson.global_build_root() / 'extensions/')
-  gimp_run_env.set('GIMP_TESTING_ENVIRON_DIRS', meson.global_source_root() / 'data/environ/')
+  gimp_run_env.set('GIMP_TESTING_ENVIRON_DIRS', meson.global_build_root() / 'data/environ/')
 
   # Makes build errors output way less polluted, making easier to debug
   gimp_run_env.set('GIMP3_LOCALEDIR', meson.global_build_root() / 'po-plug-ins')
@@ -2075,7 +1986,7 @@ subdir('devel-docs')
 # Inno Windows installer
 if get_option('windows-installer')
   subdir('po-windows-installer')
-  subdir('build/windows/installer')
+  subdir('build/windows/installer/lang')
 endif
 
 pkgconfig.generate(libgimp,
