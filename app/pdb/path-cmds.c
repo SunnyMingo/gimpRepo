@@ -762,9 +762,10 @@ path_stroke_new_from_points_invoker (GimpProcedure         *procedure,
                                                path);
 
               gimp_path_stroke_add (path, stroke);
-              g_object_unref (stroke);
 
               stroke_id = gimp_stroke_get_id (stroke);
+
+              g_object_unref (stroke);
 
               success = TRUE;
             }
