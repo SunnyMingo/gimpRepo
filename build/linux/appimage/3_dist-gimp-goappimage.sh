@@ -337,12 +337,6 @@ done
 bund_usr "$GIMP_PREFIX" "etc/gimp"
 
 ## Other features and plug-ins
-### ghostscript
-prep_pkg "ghostscript"
-bund_usr "$UNIX_PREFIX" "bin/gs"
-bund_usr "$UNIX_PREFIX" "lib/libgs.so*"
-bund_usr "$UNIX_PREFIX" "share/ghostscript"
-conf_app GS_PROG "bin/gs"
 ### mypaint brushes
 bund_usr "$UNIX_PREFIX" "share/mypaint-data/2.0"
 ### Needed for 'th' word breaking in Text tool etc
