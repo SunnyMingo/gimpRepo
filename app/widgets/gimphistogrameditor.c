@@ -96,6 +96,8 @@ static gboolean gimp_histogram_menu_sensitivity     (gint                 value,
 static void     gimp_histogram_editor_menu_update   (GimpHistogramEditor *editor);
 static void     gimp_histogram_editor_name_update   (GimpHistogramEditor *editor);
 static void     gimp_histogram_editor_info_update   (GimpHistogramEditor *editor);
+static void     gimp_histogram_editor_unique_colors_toggled
+                                                    (GimpHistogramEditor *editor);
 
 static gboolean gimp_histogram_editor_view_draw     (GimpHistogramEditor *editor,
                                                      cairo_t             *cr);
@@ -249,7 +251,7 @@ gimp_histogram_editor_init (GimpHistogramEditor *editor)
   gtk_widget_show (editor->toggle);
 
   g_signal_connect_swapped (editor->toggle, "toggled",
-                            G_CALLBACK (gimp_histogram_editor_info_update),
+                            G_CALLBACK (gimp_histogram_editor_unique_colors_toggled),
                             editor);
 
   editor->labels[6] = label = g_object_new (GTK_TYPE_LABEL,
@@ -262,6 +264,19 @@ gimp_histogram_editor_init (GimpHistogramEditor *editor)
                              -1);
   gtk_box_pack_start (GTK_BOX (hbox), label, FALSE, FALSE, 0);
   gtk_widget_show (label);
+
+  editor->consider_alpha_toggle =
+    gtk_check_button_new_with_label (_("Consider alpha channel"));
+  gimp_label_set_attributes (GTK_LABEL (gtk_bin_get_child (GTK_BIN (editor->consider_alpha_toggle))),
+                             PANGO_ATTR_SCALE, PANGO_SCALE_SMALL,
+                             -1);
+  gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (editor->consider_alpha_toggle), TRUE);
+  gtk_box_pack_start (GTK_BOX (hbox), editor->consider_alpha_toggle, FALSE, FALSE, 0);
+  gtk_widget_set_visible (editor->consider_alpha_toggle, FALSE);
+
+  g_signal_connect_swapped (editor->consider_alpha_toggle, "toggled",
+                            G_CALLBACK (gimp_histogram_editor_unique_colors_toggled),
+                            editor);
 }
 
 static void
@@ -811,8 +826,12 @@ gimp_histogram_editor_info_update (GimpHistogramEditor *editor)
 
       if (gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (editor->toggle)))
         {
+          gboolean consider_alpha =
+            gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (editor->consider_alpha_toggle));
+
           g_snprintf (text, sizeof (text), "%d",
-                      gimp_histogram_unique_colors (editor->drawable));
+                      gimp_histogram_unique_colors (editor->drawable,
+                                                    consider_alpha));
           gtk_label_set_text (GTK_LABEL (editor->labels[LABEL_N_COLORS]), text);
         }
       else
@@ -831,6 +850,17 @@ gimp_histogram_editor_info_update (GimpHistogramEditor *editor)
       for (i = 0; i < N_LABELS; i++)
         gtk_label_set_text (GTK_LABEL (editor->labels[i]), NULL);
     }
+}
+
+static void
+gimp_histogram_editor_unique_colors_toggled (GimpHistogramEditor *editor)
+{
+  if (gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (editor->toggle)))
+    gtk_widget_set_visible (editor->consider_alpha_toggle, TRUE);
+  else
+    gtk_widget_set_visible (editor->consider_alpha_toggle, FALSE);
+
+  gimp_histogram_editor_info_update (editor);
 }
 
 static gboolean

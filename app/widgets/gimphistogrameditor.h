@@ -51,6 +51,7 @@ struct _GimpHistogramEditor
   GtkWidget            *box;
   GtkWidget            *labels[7];
   GtkWidget            *toggle;
+  GtkWidget            *consider_alpha_toggle;
 };
 
 struct _GimpHistogramEditorClass
