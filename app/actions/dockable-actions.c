@@ -46,61 +46,79 @@
 static const GimpActionEntry dockable_actions[] =
 {
   { "dockable-close-tab", "window-close",
-    NC_("dockable-action", "_Close Tab"), NULL, { NULL }, NULL,
+    NC_("dockable-action", "_Close Tab"), NULL, { NULL },
+    NC_("dockable-action", "Close the dialog"),
     dockable_close_tab_cmd_callback,
     GIMP_HELP_DOCK_TAB_CLOSE },
 
   { "dockable-detach-tab", GIMP_ICON_DETACH,
-    NC_("dockable-action", "_Detach Tab"), NULL, { NULL }, NULL,
+    NC_("dockable-action", "_Detach Tab"), NULL, { NULL },
+    NC_("dockable-action", "Detach the dialog from the dock"),
     dockable_detach_tab_cmd_callback,
     GIMP_HELP_DOCK_TAB_DETACH }
 };
 
-#define VIEW_SIZE(action,label,size) \
+#define VIEW_SIZE(action,label,size,tooltip) \
   { "dockable-preview-size-" action, NULL, \
-    (label), NULL, { NULL }, NULL, \
+    (label), NULL, { NULL }, (tooltip), \
     (size), \
     GIMP_HELP_DOCK_PREVIEW_SIZE }
-#define TAB_STYLE(action,label,style) \
+#define TAB_STYLE(action,label,style,tooltip) \
   { "dockable-tab-style-" action, NULL, \
-    (label), NULL, { NULL }, NULL, \
+    (label), NULL, { NULL }, (tooltip), \
     (style), \
     GIMP_HELP_DOCK_TAB_STYLE }
 
 static const GimpRadioActionEntry dockable_view_size_actions[] =
 {
   VIEW_SIZE ("tiny",
-             NC_("preview-size", "_Tiny"),        GIMP_VIEW_SIZE_TINY),
+             NC_("preview-size", "_Tiny"),        GIMP_VIEW_SIZE_TINY,
+             NC_("preview-size", "Sizes for the items in the dialog")),
   VIEW_SIZE ("extra-small",
-             NC_("preview-size", "E_xtra Small"), GIMP_VIEW_SIZE_EXTRA_SMALL),
+             NC_("preview-size", "E_xtra Small"), GIMP_VIEW_SIZE_EXTRA_SMALL,
+             NC_("preview-size", "Sizes for the items in the dialog")),
   VIEW_SIZE ("small",
-             NC_("preview-size", "_Small"),       GIMP_VIEW_SIZE_SMALL),
+             NC_("preview-size", "_Small"),       GIMP_VIEW_SIZE_SMALL,
+             NC_("preview-size", "Sizes for the items in the dialog")),
   VIEW_SIZE ("medium",
-             NC_("preview-size", "_Medium"),      GIMP_VIEW_SIZE_MEDIUM),
+             NC_("preview-size", "_Medium"),      GIMP_VIEW_SIZE_MEDIUM,
+             NC_("preview-size", "Sizes for the items in the dialog")),
   VIEW_SIZE ("large",
-             NC_("preview-size", "_Large"),       GIMP_VIEW_SIZE_LARGE),
+             NC_("preview-size", "_Large"),       GIMP_VIEW_SIZE_LARGE,
+             NC_("preview-size", "Sizes for the items in the dialog")),
   VIEW_SIZE ("extra-large",
-             NC_("preview-size", "Ex_tra Large"), GIMP_VIEW_SIZE_EXTRA_LARGE),
+             NC_("preview-size", "Ex_tra Large"), GIMP_VIEW_SIZE_EXTRA_LARGE,
+             NC_("preview-size", "Sizes for the items in the dialog")),
   VIEW_SIZE ("huge",
-             NC_("preview-size", "_Huge"),        GIMP_VIEW_SIZE_HUGE),
+             NC_("preview-size", "_Huge"),        GIMP_VIEW_SIZE_HUGE,
+             NC_("preview-size", "Sizes for the items in the dialog")),
   VIEW_SIZE ("enormous",
-             NC_("preview-size", "_Enormous"),    GIMP_VIEW_SIZE_ENORMOUS),
+             NC_("preview-size", "_Enormous"),    GIMP_VIEW_SIZE_ENORMOUS,
+             NC_("preview-size", "Sizes for the items in the dialog")),
   VIEW_SIZE ("gigantic",
-             NC_("preview-size", "_Gigantic"),    GIMP_VIEW_SIZE_GIGANTIC)
+             NC_("preview-size", "_Gigantic"),    GIMP_VIEW_SIZE_GIGANTIC,
+             NC_("preview-size", "Sizes for the items in the dialog"))
 };
 
 static const GimpRadioActionEntry dockable_tab_style_actions[] =
 {
   TAB_STYLE ("icon",
-             NC_("tab-style", "_Icon"),           GIMP_TAB_STYLE_ICON),
+             NC_("tab-style", "_Icon"),           GIMP_TAB_STYLE_ICON,
+             NC_("tab-style", "Use an icon to represent the dialog type")),
   TAB_STYLE ("preview",
-             NC_("tab-style", "Current _Status"), GIMP_TAB_STYLE_PREVIEW),
+             NC_("tab-style", "Current _Status"), GIMP_TAB_STYLE_PREVIEW,
+             NC_("tab-style",
+                 "Shows a representation of the currently selected item in the tab top")),
   TAB_STYLE ("name",
-             NC_("tab-style", "_Text"),           GIMP_TAB_STYLE_NAME),
+             NC_("tab-style", "_Text"),           GIMP_TAB_STYLE_NAME,
+             NC_("tab-style", "Use text to display the dialog type")),
   TAB_STYLE ("icon-name",
-             NC_("tab-style", "I_con & Text"),    GIMP_TAB_STYLE_ICON_NAME),
+             NC_("tab-style", "I_con & Text"),    GIMP_TAB_STYLE_ICON_NAME,
+             NC_("tab-style", "Using both an icon and text to display the dialog type")),
   TAB_STYLE ("preview-name",
-             NC_("tab-style", "St_atus & Text"),  GIMP_TAB_STYLE_PREVIEW_NAME)
+             NC_("tab-style", "St_atus & Text"),  GIMP_TAB_STYLE_PREVIEW_NAME,
+             NC_("tab-style",
+                 "Show the currently selected item and text with the dialog type"))
 };
 
 #undef VIEW_SIZE
@@ -118,7 +136,8 @@ static const GimpToggleActionEntry dockable_toggle_actions[] =
     GIMP_HELP_DOCK_TAB_LOCK },
 
   { "dockable-show-button-bar", NULL,
-    NC_("dockable-action", "Show _Button Bar"), NULL, { NULL }, NULL,
+    NC_("dockable-action", "Show _Button Bar"), NULL, { NULL },
+    NC_("dockable-action", "Show button bar on the bottom of the dialog"),
     dockable_show_button_bar_cmd_callback,
     TRUE,
     GIMP_HELP_DOCK_SHOW_BUTTON_BAR }
@@ -127,12 +146,16 @@ static const GimpToggleActionEntry dockable_toggle_actions[] =
 static const GimpRadioActionEntry dockable_view_type_actions[] =
 {
   { "dockable-view-type-list", NULL,
-    NC_("dockable-action", "View as _List"), NULL, { NULL }, NULL,
+    NC_("dockable-action", "View as _List"), NULL, { NULL },
+    NC_("dockable-action",
+        "View as vertical list with the name of each item beside it"),
     GIMP_VIEW_TYPE_LIST,
     GIMP_HELP_DOCK_VIEW_AS_LIST },
 
   { "dockable-view-type-grid", NULL,
-    NC_("dockable-action", "View as _Grid"), NULL, { NULL }, NULL,
+    NC_("dockable-action", "View as _Grid"), NULL, { NULL },
+    NC_("dockable-action",
+        "View as grid with representations of the items but no names"),
     GIMP_VIEW_TYPE_GRID,
     GIMP_HELP_DOCK_VIEW_AS_GRID }
 };
